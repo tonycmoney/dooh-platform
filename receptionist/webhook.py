@@ -49,6 +49,19 @@ def valid_signature(header: str, body: bytes) -> bool:
     return hmac.compare_digest(expected, sig)
 
 
+def phone_line(data: dict) -> str:
+    """First line of the email: who called, in a format phones make tappable."""
+    call = (data.get("metadata") or {}).get("phone_call") or {}
+    number = str(call.get("external_number") or data.get("user_id") or "").strip()
+    label = "Called" if call.get("direction") == "outbound" else "Caller"
+    digits = number.lstrip("+")
+    if not digits.isdigit() or len(digits) < 7:
+        return f"{label}: number not available"
+    if len(digits) == 11 and digits.startswith("1"):
+        number = f"({digits[1:4]}) {digits[4:7]}-{digits[7:]}"
+    return f"{label}: {number}"
+
+
 def build_email(data: dict) -> tuple[str, str]:
     analysis = data.get("analysis") or {}
     summary = analysis.get("transcript_summary") or "No summary available."
@@ -59,6 +72,7 @@ def build_email(data: dict) -> tuple[str, str]:
     ]
     subject = "New call for Local Flyer Ads CT"
     text = (
+        f"{phone_line(data)}\n\n"
         f"Summary:\n{summary}\n\n"
         f"Conversation ID: {data.get('conversation_id', '')}\n\n"
         "Transcript:\n" + "\n".join(lines)
