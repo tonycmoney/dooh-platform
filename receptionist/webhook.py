@@ -70,7 +70,7 @@ def build_email(data: dict) -> tuple[str, str]:
         for t in data.get("transcript", [])
         if t.get("message")
     ]
-    subject = "New call for Local Flyer Ads CT"
+    subject = "New call for Local Flyer Ads"
     text = (
         f"{phone_line(data)}\n\n"
         f"Summary:\n{summary}\n\n"
